@@ -7137,6 +7137,7 @@ const VideoSourceConfig = ({
       status: 'valid' | 'no_results' | 'invalid' | 'validating';
       message: string;
       resultCount: number;
+      transient?: boolean;
     }>
   >([]);
 
@@ -7153,7 +7154,7 @@ const VideoSourceConfig = ({
   const noResultSourceKeys = useMemo(
     () =>
       validationResults
-        .filter((r) => r.status === 'no_results')
+        .filter((r) => r.status === 'no_results' && !r.transient)
         .map((r) => r.key),
     [validationResults]
   );
@@ -7620,11 +7621,14 @@ const VideoSourceConfig = ({
                               sources.find((s) => s.key === data.source)
                                 ?.name || data.source,
                             status: data.status,
+                            transient: data.transient === true,
                             message:
                               data.status === 'valid'
                                 ? '搜索正常'
                                 : data.status === 'no_results'
-                                ? '无法搜索到结果'
+                                ? data.transient
+                                  ? '临时失败(超时/限流)，未计入禁用'
+                                  : '无法搜索到结果'
                                 : '连接失败',
                             resultCount: data.status === 'valid' ? 1 : 0,
                           }
@@ -7639,11 +7643,14 @@ const VideoSourceConfig = ({
                           sources.find((s) => s.key === data.source)?.name ||
                           data.source,
                         status: data.status,
+                        transient: data.transient === true,
                         message:
                           data.status === 'valid'
                             ? '搜索正常'
                             : data.status === 'no_results'
-                            ? '无法搜索到结果'
+                            ? data.transient
+                              ? '临时失败(超时/限流)，未计入禁用'
+                              : '无法搜索到结果'
                             : '连接失败',
                         resultCount: data.status === 'valid' ? 1 : 0,
                       },
@@ -7687,7 +7694,7 @@ const VideoSourceConfig = ({
               message: '检测超时，请重试',
             });
           }
-        }, 60000); // 60秒超时
+        }, 180000); // 180秒超时（有限并发+削峰后需要更长窗口，避免误判为验证超时）
       } catch (error) {
         setIsValidating(false);
         showAlert({
