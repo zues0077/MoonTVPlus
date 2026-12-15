@@ -1,4 +1,3 @@
-import { Archivo, Archivo_Narrow, IBM_Plex_Mono } from 'next/font/google';
 
 import { MUSIC_TYPE_SCALE } from '@/components/music/tokens';
 
@@ -7,32 +6,13 @@ import './music.css';
 import MusicClient from './MusicClient';
 
 /**
- * 音乐模块的三副字，和根布局里的 Inter 同一套机制（构建期自托管，不发运行时外链）。
- *
- * 只在 /music 下加载：书库用衬线、影视用 Inter，这几副字不该跟着全站走。
- * 变量名与 tailwind.config.ts 的 fontFamily['music-*'] 一一对应。
- * 中文没有窄体与等宽的正经对应，会落到系统黑体——这几副字的主场本来就是
- * 要排成轴的那些东西：名次、时长、音源键名。
+ * 音乐模块的三副字改用系统字体栈：原版在构建期从 Google Fonts 自托管，
+ * 构建机无法稳定访问 fonts.googleapis.com，这里不再引入 next/font/google。
+ * 变量名保留（值为空），className 拼接逻辑不动，字号标尺仍走 MUSIC_TYPE_SCALE。
  */
-const musicDisplay = Archivo_Narrow({
-  subsets: ['latin'],
-  variable: '--font-music-display',
-  display: 'swap',
-});
-
-const musicBody = Archivo({
-  subsets: ['latin'],
-  variable: '--font-music-body',
-  display: 'swap',
-});
-
-// IBM Plex Mono 在 Google Fonts 上不是可变字体，得把用到的字重逐个点名。
-const musicMono = IBM_Plex_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
-  variable: '--font-music-mono',
-  display: 'swap',
-});
+const musicDisplay = { variable: '' };
+const musicBody = { variable: '' };
+const musicMono = { variable: '' };
 
 export default function MusicLayout({
   children,
