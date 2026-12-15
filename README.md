@@ -1,3 +1,25 @@
+> [!NOTE]
+> **本仓库是 [mtvpls/MoonTVPlus](https://github.com/mtvpls/MoonTVPlus) 的 fork**，`mem-opt-7918` 分支在其基础上做了几处小改动（见下「本 fork 的改动」）；其余内容与上游一致，部署与配置照下文。
+
+## 本 fork 的改动（`mem-opt-7918`）
+
+| 文件 | 改动 |
+| --- | --- |
+| `src/app/api/admin/source/validate/route.ts` | **修复视频源检测误判**：原实现 `apiSites.map` 全量并发 + 10 s 超时，突发请求易被采集站 403/429，慢源被直接判死。现在改为有限并发（8 个 worker、每请求间隔 80 ms）、单源超时放宽到 15 s、临时失败（超时/网络异常/403/429/408/5xx）重试 1 次并返回 `status: 'no_results'` + `transient: true`；只有拿到响应但确实无条目才判 `invalid`。接口响应格式、`valid / no_results / invalid` 状态取值不变 |
+| `src/app/admin/page.tsx` | 适配上面的 `transient` 字段：批量操作目标只把 `status === 'no_results' && !transient` 的源算作「无法搜索」，临时失败显示「临时失败（超时/限流），未计入禁用」，不会被一键批量禁用误伤 |
+| `src/app/layout.tsx`、`src/app/music/layout.tsx` | **构建期不再拉取 Google Fonts**（把 `next/font/google` 换成系统字体栈），自建构建环境访问不到 `fonts.googleapis.com` 时也能正常 build |
+| `.github/workflows/docker-image.yml` | CI 推送镜像名改为 **`ghcr.io/zues0077/moontvplus`**，触发分支限定 `mem-opt-7918`（不跟随上游仓库推送），把 build/merge 步骤里硬编码的 `ghcr.io/mtvpls/moontvplus` 换成本 fork 的镜像名 |
+
+当前版本：`VERSION.txt` = `227.2.0`。上游相关条目与部署方式（Docker / Cloudflare / EdgeOne / SQLite / Redis / KV 等）见下文；本 fork 的镜像地址：
+
+```bash
+docker pull ghcr.io/zues0077/moontvplus:latest
+```
+
+上游 CI 工作流（`docker-image.yml`、`docker-image-lite.yml`、`docker-image-dev.yml`、`android-tv.yml`、`cloudflare-deploy.yml`、`edgeone-deploy.yml`、`turso-migrate.yml`）仍在，构建时只改了 `docker-image.yml` 的镜像名。
+
+---
+
 # MoonTVPlus
 
 <div align="center">
