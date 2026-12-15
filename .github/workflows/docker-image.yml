@@ -76,9 +76,9 @@ jobs:
           platforms: ${{ matrix.platform }}
           labels: ${{ steps.meta.outputs.labels }}
           tags: |
-            ghcr.io/mtvpls/moontvplus:${{ steps.version.outputs.version }}
-            ghcr.io/mtvpls/moontvplus:${{ github.event.inputs.tag || 'latest' }}
-          outputs: type=image,name=ghcr.io/mtvpls/moontvplus,name-canonical=true,push=true
+            ghcr.io/zues0077/moontvplus:${{ steps.version.outputs.version }}
+            ghcr.io/zues0077/moontvplus:${{ github.event.inputs.tag || 'latest' }}
+          outputs: type=image,name=ghcr.io/zues0077/moontvplus,name-canonical=true,push=true
 
       - name: Export digest
         run: |
@@ -131,9 +131,9 @@ jobs:
         working-directory: /tmp/digests
         run: |
           docker buildx imagetools create \
-            -t ghcr.io/mtvpls/moontvplus:${{ steps.version.outputs.version }} \
-            -t ghcr.io/mtvpls/moontvplus:${{ github.event.inputs.tag || 'latest' }} \
-            $(printf 'ghcr.io/mtvpls/moontvplus@sha256:%s ' *)
+            -t ghcr.io/zues0077/moontvplus:${{ steps.version.outputs.version }} \
+            -t ghcr.io/zues0077/moontvplus:${{ github.event.inputs.tag || 'latest' }} \
+            $(printf 'ghcr.io/zues0077/moontvplus@sha256:%s ' *)
 
   cleanup-untagged:
     runs-on: ubuntu-latest
